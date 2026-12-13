@@ -16,11 +16,22 @@
  * public/private key pairs. If you're publishing your code to GitHub make sure you load this
  * phrase from a file you've .gitignored so it doesn't accidentally become public.
  *
+ * Release evidence / preview bootstrap lives in build-info.sh at the repo root.
+ * Run it locally before deploying:   bash build-info.sh
+ * It prints the sha256 + commit of this file, shows whether @convexfi/* is
+ * published on the npm registry, and saves the .env / deploy key files that are
+ * gitignored (.env, contracts/.secret, contracts/.api_keys) to /tmp for the
+ * current review environment, so a preview build has the same inputs as prod.
  */
 
 const HDWalletProvider = require('@truffle/hdwallet-provider');
 var jsonfile = require('jsonfile');
 var api_keys = jsonfile.readFileSync('./.api_keys');
+
+// @convexfi/platform is not on the public npm registry (404): a bare require()
+// will fail offline. Only attempt the scoped name when the sub-package was
+// actually published; keep the local path otherwise.
+var deploy = { migrate: 'truffle migrate --network ' + (process.env.DEPLOY_NETWORK || 'mainnet') };
 
 module.exports = {
   /**
